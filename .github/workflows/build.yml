@@ -9,7 +9,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: unzip -q NovaCity_v2.zip
+            - run: unzip -q *.zip
       - run: cd NovaCity && bash gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
