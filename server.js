@@ -57,6 +57,14 @@ http.createServer(async (req, res) => {
       }
       return send(res, 200, { username: user.name, activated });
     }
+    if (url.pathname.endsWith('/version')) {
+      // التحديث: تغيّر VERSION_CODE و VERSION_NAME و APK_URL من Render ← Environment، والتطبيق يعرف لحاله
+      return send(res, 200, {
+        versionCode: Number(process.env.VERSION_CODE || 0),
+        versionName: process.env.VERSION_NAME || '',
+        apkUrl: process.env.APK_URL || '',
+      });
+    }
     send(res, 404, { error: 'not found' });
   } catch (e) {
     console.error(e.message);
