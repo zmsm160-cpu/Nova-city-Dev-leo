@@ -1,5 +1,7 @@
 // باك اند Nova City — يحتاج Node 18 أو أحدث، بدون مكتبات
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const { CLIENT_ID, CLIENT_SECRET, BOT_TOKEN, GUILD_ID, APP_SECRET, BASE_URL, PORT = 3000, ROLE_ID = '1577624705517752420' } = process.env;
 for (const k of ['CLIENT_ID', 'CLIENT_SECRET', 'BOT_TOKEN', 'GUILD_ID', 'APP_SECRET', 'BASE_URL'])
@@ -56,6 +58,17 @@ http.createServer(async (req, res) => {
         if (e.status !== 404) throw e;
       }
       return send(res, 200, { username: user.name, activated });
+    }
+    if (url.pathname.endsWith('/apk')) {
+      // ملف التحديث: public/NovaCity.apk داخل المشروع
+      const file = path.join(__dirname, 'public', 'NovaCity.apk');
+      if (!fs.existsSync(file)) return send(res, 404, { error: 'apk not found' });
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Content-Length': fs.statSync(file).size,
+        'Content-Disposition': 'attachment; filename="NovaCity.apk"',
+      });
+      return fs.createReadStream(file).pipe(res);
     }
     if (url.pathname.endsWith('/version')) {
       // التحديث: تغيّر VERSION_CODE و VERSION_NAME و APK_URL من Render ← Environment، والتطبيق يعرف لحاله
