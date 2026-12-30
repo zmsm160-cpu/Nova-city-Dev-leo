@@ -10,8 +10,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: unzip -q *.zip
-      - run: cd NovaCity && bash gradlew assembleDebug
+      - name: Build
+        run: |
+          P=$(dirname "$(find . -name gradlew -not -path '*/.git/*' | head -1)")
+          echo "المجلد: $P"
+          cd "$P" && bash gradlew assembleDebug
+          echo "PROJ=$P" >> $GITHUB_ENV
       - uses: actions/upload-artifact@v4
         with:
           name: NovaCity-APK
-          path: NovaCity/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/*.apk
